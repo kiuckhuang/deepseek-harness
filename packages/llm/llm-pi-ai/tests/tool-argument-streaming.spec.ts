@@ -22,7 +22,13 @@ function model<A extends 'anthropic-messages' | 'openai-completions' | 'openai-r
   }
 }
 
-/** The arguments each `toolcall_delta` partial carries, and the finalized arguments. */
+/**
+ * The arguments each `toolcall_delta` partial carries, and the finalized
+ * arguments. pi-ai streams parsed partial arguments that grow with each delta
+ * and keeps the raw argument text off the content blocks; this adapter reads
+ * only the delta strings and the finalized arguments, so the partial values
+ * are upstream's to own.
+ */
 async function collect(events: AsyncIterable<AssistantMessageEvent>): Promise<{ partials: unknown[]; final: unknown }> {
   const partials: unknown[] = []
   let final: unknown
@@ -41,7 +47,7 @@ async function collect(events: AsyncIterable<AssistantMessageEvent>): Promise<{ 
 
 const context = normalizeContext({ messages: [{ role: 'user', content: 'hi', timestamp: 0 }] })
 
-describe('streamed tool-call arguments (patched pi-ai)', () => {
+describe('streamed tool-call arguments', () => {
   it('preserves an empty Responses message after parallel tool calls with its replay metadata', async () => {
     const calls = [0, 1, 2].map(index => ({ type: 'function_call', call_id: `call_${index}`, id: `item_${index}`, name: 'read', arguments: '{}' }))
     const empty = { type: 'message', id: 'message_empty', role: 'assistant', content: [{ type: 'output_text', text: '', annotations: [] }] }
@@ -88,8 +94,8 @@ describe('streamed tool-call arguments (patched pi-ai)', () => {
     ] }])
     const events = streamCompletions(model('openai-completions', server.url), context, { apiKey: 'test-key' })
     const { partials, final } = await collect(events)
-    expect(partials).toHaveLength(fragments.length)
-    expect(partials.every(partial => JSON.stringify(partial) === '{}')).toBe(true)
+    expect(partials.length).toBeGreaterThanOrEqual(fragments.length)
+    expect(partials.at(-1)).toEqual(args)
     expect(final).toEqual(args)
   })
 
@@ -106,8 +112,8 @@ describe('streamed tool-call arguments (patched pi-ai)', () => {
     ] }])
     const events = streamAnthropic(model('anthropic-messages', server.url), context, { apiKey: 'test-key' })
     const { partials, final } = await collect(events)
-    expect(partials).toHaveLength(fragments.length)
-    expect(partials.every(partial => JSON.stringify(partial) === '{}')).toBe(true)
+    expect(partials.length).toBeGreaterThanOrEqual(fragments.length)
+    expect(partials.at(-1)).toEqual(args)
     expect(final).toEqual(args)
   })
 
@@ -125,8 +131,8 @@ describe('streamed tool-call arguments (patched pi-ai)', () => {
     ] }])
     const events = streamResponses(model('openai-responses', server.url), context, { apiKey: 'test-key' })
     const { partials, final } = await collect(events)
-    expect(partials).toHaveLength(fragments.length)
-    expect(partials.every(partial => JSON.stringify(partial) === '{}')).toBe(true)
+    expect(partials.length).toBeGreaterThanOrEqual(fragments.length)
+    expect(partials.at(-1)).toEqual(args)
     expect(final).toEqual(args)
   })
 })

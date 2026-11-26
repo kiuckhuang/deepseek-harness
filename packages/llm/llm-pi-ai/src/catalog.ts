@@ -17,6 +17,7 @@ import type { BuiltinProvider } from '@earendil-works/pi-ai/providers/all'
 import type {
   AnthropicMessagesCompat,
   Api,
+  GoogleCompat,
   BedrockCompat,
   ChatTemplateKwargValue,
   KnownApi,
@@ -125,6 +126,19 @@ const MAX_TOKENS_FIELD_GATE: Record<PiAiMaxTokensField, true> = {
 
 /** The output-cap field spellings a profile may name. */
 export const MAX_TOKENS_FIELDS = Object.keys(MAX_TOKENS_FIELD_GATE) as readonly PiAiMaxTokensField[]
+
+/** The prompt-cache key modes pi-ai accepts. */
+export type PiAiPromptCacheKeyMode = NonNullable<OpenAICompletionsCompat['promptCacheKeyMode']>
+
+/** Drift gate over {@link PiAiPromptCacheKeyMode}; a new upstream mode fails compilation until named. */
+const PROMPT_CACHE_KEY_MODE_GATE: Record<PiAiPromptCacheKeyMode, true> = {
+  auto: true,
+  disabled: true,
+  enabled: true,
+}
+
+/** The prompt-cache key modes a profile may name. */
+export const PROMPT_CACHE_KEY_MODES = Object.keys(PROMPT_CACHE_KEY_MODE_GATE) as readonly PiAiPromptCacheKeyMode[]
 
 /** The reasoning-budget field spellings pi-ai accepts. */
 export type PiAiThinkingTokenBudgetField = NonNullable<OpenAICompletionsCompat['thinkingTokenBudgetField']>
@@ -254,6 +268,8 @@ const COMPLETIONS_COMPAT_GATE = {
   maxTokensField: 'offer',
   requiresToolResultName: 'offer',
   requiresAssistantAfterToolResult: 'offer',
+  requiresNonNullAssistantContent: 'offer',
+  requiresToolsWithToolHistory: 'offer',
   requiresThinkingAsText: 'offer',
   requiresReasoningContentOnAssistantMessages: 'offer',
   thinkingFormat: 'offer',
@@ -264,6 +280,7 @@ const COMPLETIONS_COMPAT_GATE = {
   vllmPriority: 'offer',
   supportsStrictMode: 'offer',
   cacheControlFormat: 'offer',
+  promptCacheKeyMode: 'offer',
   supportsLongCacheRetention: 'offer',
   openRouterRouting: 'withhold',
   vercelGatewayRouting: 'withhold',
@@ -280,6 +297,7 @@ const RESPONSES_COMPAT_GATE = {
   supportsDeveloperRole: 'offer',
   supportsMaxOutputTokens: 'offer',
   supportsStrictMode: 'offer',
+  promptCacheKeyMode: 'offer',
   supportsLongCacheRetention: 'offer',
   sessionAffinityFormat: 'withhold',
   supportsOpenAIGrammarTools: 'withhold',
@@ -304,6 +322,7 @@ const ANTHROPIC_COMPAT_GATE = {
   supportsMidConvoSystemMessages: 'withhold',
   supportsMidConvoToolChanges: 'withhold',
   supportsMidConvoEffort: 'withhold',
+  supportsMessageThreads: 'offer',
   allowedFallbackModels: 'withhold',
 } as const satisfies Record<keyof AnthropicMessagesCompat, CompatDisposition>
 
@@ -315,7 +334,17 @@ const BEDROCK_COMPAT_GATE = {
 /** Disposition of every `MistralConversationsCompat` field. */
 const MISTRAL_COMPAT_GATE = {
   supportsMidConvoSystemMessages: 'withhold',
+  supportsStrictMode: 'offer',
 } as const satisfies Record<keyof MistralConversationsCompat, CompatDisposition>
+
+/**
+ * Disposition of every `GoogleCompat` field. pi-ai gives the Google protocols
+ * one compat type; `supportsStrictMode` lets a Gemini 3+ model served under an
+ * ID without the version use `VALIDATED` function calling.
+ */
+const GOOGLE_COMPAT_GATE = {
+  supportsStrictMode: 'offer',
+} as const satisfies Record<keyof GoogleCompat, CompatDisposition>
 
 /**
  * Every wire protocol pi-ai gives a compat type. Derived from `Model.compat`'s
@@ -343,6 +372,8 @@ const COMPAT_GATES: Readonly<Record<ApiWithCompat, Readonly<Record<string, Compa
   'openai-codex-responses': RESPONSES_COMPAT_GATE,
   'anthropic-messages': ANTHROPIC_COMPAT_GATE,
   'bedrock-converse-stream': BEDROCK_COMPAT_GATE,
+  'google-generative-ai': GOOGLE_COMPAT_GATE,
+  'google-vertex': GOOGLE_COMPAT_GATE,
 }
 
 /**
@@ -359,14 +390,20 @@ function compatGate(api: string): Readonly<Record<string, CompatDisposition>> | 
 /** The field names one gate offers. */
 type OfferedIn<G> = { [K in keyof G]: G[K] extends 'offer' ? K : never }[keyof G]
 
+/** Every gate object a protocol's compat type contributes. */
+type AnyCompatGate =
+  | typeof COMPLETIONS_COMPAT_GATE
+  | typeof RESPONSES_COMPAT_GATE
+  | typeof ANTHROPIC_COMPAT_GATE
+  | typeof BEDROCK_COMPAT_GATE
+  | typeof GOOGLE_COMPAT_GATE
+  | typeof MISTRAL_COMPAT_GATE
+
 /** Every compat field name a profile may set, on whichever protocol takes it. */
-type OfferedCompatField =
-  | OfferedIn<typeof COMPLETIONS_COMPAT_GATE>
-  | OfferedIn<typeof RESPONSES_COMPAT_GATE>
-  | OfferedIn<typeof ANTHROPIC_COMPAT_GATE>
-  | OfferedIn<typeof BEDROCK_COMPAT_GATE>
-  // oxlint-disable-next-line typescript/no-redundant-type-constituents -- Include gates whose current offering is empty.
-  | OfferedIn<typeof MISTRAL_COMPAT_GATE>
+type OfferedBy<G> = G extends unknown ? OfferedIn<G> : never
+
+/** Every compat field name a profile may set, on whichever protocol takes it. */
+type OfferedCompatField = OfferedBy<AnyCompatGate>
 
 /**
  * pi-ai wire-compatibility switches, set on the route (its models' default) or
@@ -410,6 +447,10 @@ export interface PiAiCompatProfile {
   requiresToolResultName?: boolean
   /** Whether a user message after tool results needs an assistant message between; `openai-completions`. */
   requiresAssistantAfterToolResult?: boolean
+  /** Whether an assistant message carrying only tool calls needs `content: ""` instead of `null`; `openai-completions`. */
+  requiresNonNullAssistantContent?: boolean
+  /** Whether a request whose history has tool calls must still send `tools`, even with none added; `openai-completions`. */
+  requiresToolsWithToolHistory?: boolean
   /** Whether thinking blocks must travel as text in `<thinking>` delimiters; `openai-completions`. */
   requiresThinkingAsText?: boolean
   /** Whether replayed assistant messages need an empty `reasoning_content` while reasoning is on; `openai-completions`. */
@@ -442,6 +483,13 @@ export interface PiAiCompatProfile {
   /** Prompt-cache marker convention; `openai-completions`. */
   cacheControlFormat?: NonNullable<OpenAICompletionsCompat['cacheControlFormat']>
   /**
+   * Prompt-cache key mode; `openai-completions` and the three Responses
+   * protocols. `enabled` sends a stable key for proxies that accept one,
+   * `disabled` omits it for endpoints that reject one, and `auto` keeps
+   * pi-ai's endpoint detection.
+   */
+  promptCacheKeyMode?: PiAiPromptCacheKeyMode
+  /**
    * Whether the endpoint accepts long prompt-cache retention;
    * `openai-completions`, the three Responses protocols, `anthropic-messages`.
    */
@@ -458,6 +506,8 @@ export interface PiAiCompatProfile {
   allowEmptySignature?: boolean
   /** Whether the endpoint accepts Anthropic strict tool schemas; `anthropic-messages`. */
   supportsStrictTools?: boolean
+  /** Whether the endpoint continues from server-side message threads; `anthropic-messages`. */
+  supportsMessageThreads?: boolean
 }
 
 /** Compile-time constraint that `T` is `never`. */
@@ -480,7 +530,22 @@ export type EveryOfferedFieldIsDocumented = AssertNever<Exclude<OfferedCompatFie
 type AssertTrue<T extends true> = T
 
 /** Every compat type a gate classifies, merged so one `Pick` reaches all offered fields. */
-type UpstreamCompat = OpenAICompletionsCompat & OpenAIResponsesCompat & AnthropicMessagesCompat & BedrockCompat & MistralConversationsCompat
+type UpstreamCompat =
+  & OpenAICompletionsCompat
+  & OpenAIResponsesCompat
+  & AnthropicMessagesCompat
+  & BedrockCompat
+  & MistralConversationsCompat
+  & GoogleCompat
+
+/**
+ * Upstream's offered compat fields in the profile's optional-member form.
+ * pi-ai's pi-schema statics spell an optional member `field?: T | undefined`
+ * while this profile, which schemastery's own output type must name, spells it
+ * `field?: T`; both accept exactly an absent member or a `T`, so the proof
+ * strips only that representation.
+ */
+type UpstreamProfileShape = { [K in OfferedCompatField]?: NonNullable<UpstreamCompat[K]> }
 
 /**
  * Proof that each documented field carries its upstream type, not a hand-copied
@@ -492,8 +557,8 @@ type UpstreamCompat = OpenAICompletionsCompat & OpenAIResponsesCompat & Anthropi
  * union would otherwise leave configuration silently behind.
  */
 export type EveryProfileFieldMatchesUpstream = AssertTrue<
-  PiAiCompatProfile extends Partial<Pick<UpstreamCompat, OfferedCompatField>>
-    ? Partial<Pick<UpstreamCompat, OfferedCompatField>> extends PiAiCompatProfile ? true : false
+  PiAiCompatProfile extends UpstreamProfileShape
+    ? UpstreamProfileShape extends PiAiCompatProfile ? true : false
     : false
 >
 

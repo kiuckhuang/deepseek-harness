@@ -1,5 +1,5 @@
 diff --git a/packages/sandbox/sandbox/README.md b/packages/sandbox/sandbox/README.md
-index c2d5eacd3f..2b0177b9a8 100644
+index c6f1297e95..305541ded4 100644
 --- a/packages/sandbox/sandbox/README.md
 +++ b/packages/sandbox/sandbox/README.md
 @@ -131,7 +131,7 @@ Through [`dsh-bash-sandbox`](../../shell/bash-sandbox/README.md) and [`dsh-tool-
@@ -12,7 +12,7 @@ index c2d5eacd3f..2b0177b9a8 100644
  
  #### Token effect
 diff --git a/packages/sandbox/sandbox/README.zh.md b/packages/sandbox/sandbox/README.zh.md
-index 7c2df4bdb6..1e3db73d9f 100644
+index ab1f9f9b6d..f600a5720b 100644
 --- a/packages/sandbox/sandbox/README.zh.md
 +++ b/packages/sandbox/sandbox/README.zh.md
 @@ -131,7 +131,7 @@ kind: "package-reference"

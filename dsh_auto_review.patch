@@ -1,5 +1,5 @@
 diff --git a/packages/experimental/auto-review/README.i18n.yaml b/packages/experimental/auto-review/README.i18n.yaml
-index b4345e70f0..8b5946ebf5 100644
+index 6b9ecb9583..2fa0c2d580 100644
 --- a/packages/experimental/auto-review/README.i18n.yaml
 +++ b/packages/experimental/auto-review/README.i18n.yaml
 @@ -27,7 +27,7 @@
@@ -31,7 +31,7 @@ index b4345e70f0..8b5946ebf5 100644
    en: f9b4d7b686f14fc5
    zh: a2fac9a8eaf5e2a3
 diff --git a/packages/experimental/auto-review/README.md b/packages/experimental/auto-review/README.md
-index 63f136177d..a0be70753e 100644
+index c7a9a26c7f..44e80e8eb2 100644
 --- a/packages/experimental/auto-review/README.md
 +++ b/packages/experimental/auto-review/README.md
 @@ -77,7 +77,7 @@ A final denial uses the ordinary tool card. The collapsed row identifies Auto re
@@ -58,7 +58,7 @@ index 63f136177d..a0be70753e 100644
  ### Tool denial
  
 diff --git a/packages/experimental/auto-review/README.zh.md b/packages/experimental/auto-review/README.zh.md
-index 39aa14ce15..9ee6ea5727 100644
+index cc3af8b473..08d90215cc 100644
 --- a/packages/experimental/auto-review/README.zh.md
 +++ b/packages/experimental/auto-review/README.zh.md
 @@ -102,15 +102,15 @@ Reviewer 以固定策略作为 system prompt，随后依次发送：一条仅含
@@ -81,11 +81,11 @@ index 39aa14ce15..9ee6ea5727 100644
  ### 工具拒绝
  
 diff --git a/packages/experimental/auto-review/src/index.ts b/packages/experimental/auto-review/src/index.ts
-index 3513c23f66..731b1ea79d 100644
+index 4386e42989..0191328fa7 100644
 --- a/packages/experimental/auto-review/src/index.ts
 +++ b/packages/experimental/auto-review/src/index.ts
 @@ -17,6 +17,7 @@ declare module '@deepseek-ai/dsh-llm/types' {
- import type {} from '@deepseek-ai/dsh-tool-executor-ptc/types'
+ import type {} from '@deepseek-ai/dsh-tool-registry-ptc/types'
  import type {} from '@deepseek-ai/dsh-working-directory'
  import { Context, FiberState } from '@deepseek-ai/cordis'
 +import z from '@deepseek-ai/schemastery'
@@ -120,7 +120,7 @@ index 3513c23f66..731b1ea79d 100644
  
  /**
   * Schemas earlier reviews of one Session showed, by mode-qualified scoped call
-@@ -574,17 +585,96 @@ function snapshotAutoReview(
+@@ -578,17 +589,96 @@ function snapshotAutoReview(
    })
  }
  
@@ -224,7 +224,7 @@ index 3513c23f66..731b1ea79d 100644
    ].map(text => ({ role: 'user', content: [{ type: 'text', text }] }))
  }
  
-@@ -673,6 +763,7 @@ async function classifyRisk(
+@@ -677,6 +767,7 @@ async function classifyRisk(
    exec: ToolExecution,
    signal: AbortSignal,
    shown: ShownSchemas,
@@ -232,7 +232,7 @@ index 3513c23f66..731b1ea79d 100644
  ): Promise<AutoReviewDecision> {
    const cwd = await ctx.workingDirectory.ensure(agent, signal)
    const snapshot = snapshotAutoReview(agent, exec, cwd, shown)
-@@ -683,7 +774,7 @@ async function classifyRisk(
+@@ -687,7 +778,7 @@ async function classifyRisk(
      provider: snapshot.provider,
      model: snapshot.model,
      system: REVIEW_POLICY,
@@ -241,7 +241,7 @@ index 3513c23f66..731b1ea79d 100644
      temperature: 0,
      sessionId: agent.session.id,
      purpose: 'auto-review',
-@@ -728,8 +819,16 @@ function failed(exec: ToolExecution, error: unknown): PreToolDecision {
+@@ -732,8 +823,16 @@ function failed(exec: ToolExecution, error: unknown): PreToolDecision {
    }
  }
  
@@ -260,7 +260,7 @@ index 3513c23f66..731b1ea79d 100644
    // Retain the injected service while this context drains on disposal.
    const permissionPresets = ctx.permissionPresets
    let accepting = true
-@@ -759,7 +858,7 @@ export function apply(ctx: Context): void {
+@@ -763,7 +862,7 @@ export function apply(ctx: Context): void {
            shown = new Map()
            shownBySession.set(agent.session, shown)
          }
@@ -270,7 +270,7 @@ index 3513c23f66..731b1ea79d 100644
            (error: unknown) => ({ ok: false as const, error }),
          )
 diff --git a/packages/experimental/auto-review/tests/auto-review.spec.ts b/packages/experimental/auto-review/tests/auto-review.spec.ts
-index d465b72b04..a37eac4699 100644
+index 44aad556fc..bc108be2f8 100644
 --- a/packages/experimental/auto-review/tests/auto-review.spec.ts
 +++ b/packages/experimental/auto-review/tests/auto-review.spec.ts
 @@ -62,7 +62,7 @@ First classify the pending action by its actual effects, never by the tool name,

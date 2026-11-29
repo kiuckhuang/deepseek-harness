@@ -1,8 +1,8 @@
 diff --git a/packages/llm/llm-pi-ai/tests/loader-composition.spec.ts b/packages/llm/llm-pi-ai/tests/loader-composition.spec.ts
-index 6f35dc0f3d..6fa60b78d5 100644
+index 059dbf7171..c0dbd50b73 100644
 --- a/packages/llm/llm-pi-ai/tests/loader-composition.spec.ts
 +++ b/packages/llm/llm-pi-ai/tests/loader-composition.spec.ts
-@@ -143,6 +143,40 @@ describe('llm-pi-ai real dormant composition', () => {
+@@ -132,6 +132,40 @@ describe('llm-pi-ai real dormant composition', () => {
      expect(server.headers[0]?.authorization).toBe('Bearer key-from-store')
    })
  

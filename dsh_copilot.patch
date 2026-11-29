@@ -1,5 +1,5 @@
 diff --git a/THIRD_PARTY_NOTICES.md b/THIRD_PARTY_NOTICES.md
-index 4f270a2cc13..26f6cb0d02e 100644
+index 4f270a2cc1..26f6cb0d02 100644
 --- a/THIRD_PARTY_NOTICES.md
 +++ b/THIRD_PARTY_NOTICES.md
 @@ -185,7 +185,7 @@ External packages installed for runtime use or embedded in distributed Host or b
@@ -12,7 +12,7 @@ index 4f270a2cc13..26f6cb0d02e 100644
  - `@fortune-sheet/core@1.0.4` — [`patches/@fortune-sheet__core@1.0.4.patch`](patches/@fortune-sheet__core@1.0.4.patch)
  - `@fortune-sheet/react@1.0.4` — [`patches/@fortune-sheet__react@1.0.4.patch`](patches/@fortune-sheet__react@1.0.4.patch)
 diff --git a/docs/config-catalog.md b/docs/config-catalog.md
-index 432bb70d637..8432e91d67f 100644
+index 432bb70d63..8432e91d67 100644
 --- a/docs/config-catalog.md
 +++ b/docs/config-catalog.md
 @@ -1375,6 +1375,32 @@ export interface Config {
@@ -110,7 +110,7 @@ index 432bb70d637..8432e91d67f 100644
  | `@deepseek-ai/dsh-experimental-client-ui-stats` | — | [`packages/experimental/client-ui-stats/src/index.ts`](../packages/experimental/client-ui-stats/src/index.ts) |
  | `@deepseek-ai/dsh-experimental-client-ui-voice-input` | — | [`packages/experimental/client-ui-voice-input/src/index.ts`](../packages/experimental/client-ui-voice-input/src/index.ts) |
 diff --git a/docs/config-catalog.zh.md b/docs/config-catalog.zh.md
-index f6ee5d573dd..e0d9c3f9627 100644
+index f6ee5d573d..e0d9c3f962 100644
 --- a/docs/config-catalog.zh.md
 +++ b/docs/config-catalog.zh.md
 @@ -1377,6 +1377,32 @@ export interface Config {
@@ -208,7 +208,7 @@ index f6ee5d573dd..e0d9c3f9627 100644
  | `@deepseek-ai/dsh-experimental-client-ui-stats` | — | [`packages/experimental/client-ui-stats/src/index.ts`](../packages/experimental/client-ui-stats/src/index.ts) |
  | `@deepseek-ai/dsh-experimental-client-ui-voice-input` | — | [`packages/experimental/client-ui-voice-input/src/index.ts`](../packages/experimental/client-ui-voice-input/src/index.ts) |
 diff --git a/packages/extensions/cordis-host-runner/src/api-catalog.ts b/packages/extensions/cordis-host-runner/src/api-catalog.ts
-index 541dc73182c..f750f4fa6c2 100644
+index 541dc73182..f750f4fa6c 100644
 --- a/packages/extensions/cordis-host-runner/src/api-catalog.ts
 +++ b/packages/extensions/cordis-host-runner/src/api-catalog.ts
 @@ -9942,7 +9942,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
@@ -232,7 +232,7 @@ index 541dc73182c..f750f4fa6c2 100644
      name: 'PiAiProviderProfile',
      declaration: 'export interface PiAiProviderProfile {\n    apiKeyEnv?: string;\n    displayName?: string;\n    api?: string;\n    baseURL?: string;\n    models?: PiAiModelProfile[];\n    modelOverrides?: Record<string, PiAiModelOverride>;\n    compat?: PiAiCompatProfile;\n    defaultContextWindow?: number;\n    defaultMaxTokens?: number;\n    defaultInput?: PiAiModality[];\n    headers?: Record<string, string>;\n    reasoning?: ModelThinkingLevel;\n    thinkingBudgets?: ThinkingBudgets;\n    cacheRetention?: CacheRetention;\n    transport?: Transport;\n    timeoutMs?: number;\n    websocketConnectTimeoutMs?: number;\n    streamIdleTimeoutMs?: number;\n    maxRequestImageBytes?: number;\n    maxRequestImages?: number;\n    imageOffloadCountQuantum?: number;\n    requestImageBudgetCount?: number;\n    requestImagePixelBudget?: number;\n    requestImageMaxDimension?: number;\n    requestImageMaxBytes?: number;\n    retryPolicy?: RetryPolicyConfig;\n}',
 diff --git a/packages/llm/llm-pi-ai/README.i18n.yaml b/packages/llm/llm-pi-ai/README.i18n.yaml
-index 7a00d227502..87a5640ac03 100644
+index 7a00d22750..87a5640ac0 100644
 --- a/packages/llm/llm-pi-ai/README.i18n.yaml
 +++ b/packages/llm/llm-pi-ai/README.i18n.yaml
 @@ -96,8 +96,8 @@
@@ -247,7 +247,7 @@ index 7a00d227502..87a5640ac03 100644
    en: 3678dd0f6642c2a5
    zh: 75cbdd064cc64282
 diff --git a/packages/llm/llm-pi-ai/README.md b/packages/llm/llm-pi-ai/README.md
-index 302a610d336..88cdfe6bd2f 100644
+index 302a610d33..88cdfe6bd2 100644
 --- a/packages/llm/llm-pi-ai/README.md
 +++ b/packages/llm/llm-pi-ai/README.md
 @@ -311,10 +311,10 @@ These limits define where the adapter stops and future work begins. They are cur
@@ -264,7 +264,7 @@ index 302a610d336..88cdfe6bd2f 100644
  <a id="dev-note"></a>
  ### Dev Note
 diff --git a/packages/llm/llm-pi-ai/README.zh.md b/packages/llm/llm-pi-ai/README.zh.md
-index 9c2d81c6f17..9cbfb1ac8a9 100644
+index 9c2d81c6f1..9cbfb1ac8a 100644
 --- a/packages/llm/llm-pi-ai/README.zh.md
 +++ b/packages/llm/llm-pi-ai/README.zh.md
 @@ -311,10 +311,10 @@ pi-ai 事件变成 harness 的推理、文本、工具调用、用量与 finish
@@ -281,7 +281,7 @@ index 9c2d81c6f17..9cbfb1ac8a9 100644
  <a id="dev-note"></a>
  ### 开发备注
 diff --git a/packages/llm/llm-pi-ai/package.json b/packages/llm/llm-pi-ai/package.json
-index 78f0ed95928..58407c71bd1 100644
+index 78f0ed9592..58407c71bd 100644
 --- a/packages/llm/llm-pi-ai/package.json
 +++ b/packages/llm/llm-pi-ai/package.json
 @@ -53,7 +53,7 @@
@@ -294,7 +294,7 @@ index 78f0ed95928..58407c71bd1 100644
    "devDependencies": {
      "@deepseek-ai/cordis": "workspace:~",
 diff --git a/packages/llm/llm-pi-ai/src/catalog.ts b/packages/llm/llm-pi-ai/src/catalog.ts
-index b2103095743..b103355797e 100644
+index b210309574..b103355797 100644
 --- a/packages/llm/llm-pi-ai/src/catalog.ts
 +++ b/packages/llm/llm-pi-ai/src/catalog.ts
 @@ -17,6 +17,7 @@ import type { BuiltinProvider } from '@earendil-works/pi-ai/providers/all'
@@ -484,7 +484,7 @@ index b2103095743..b103355797e 100644
  >
  
 diff --git a/packages/llm/llm-pi-ai/src/config.ts b/packages/llm/llm-pi-ai/src/config.ts
-index 3225942f4fc..6b329aba89e 100644
+index 3225942f4f..6b329aba89 100644
 --- a/packages/llm/llm-pi-ai/src/config.ts
 +++ b/packages/llm/llm-pi-ai/src/config.ts
 @@ -30,6 +30,7 @@ import {
@@ -539,7 +539,7 @@ index 3225942f4fc..6b329aba89e 100644
  
  /**
 diff --git a/packages/llm/llm-pi-ai/src/provider-data.generated.ts b/packages/llm/llm-pi-ai/src/provider-data.generated.ts
-index 69e641bdd91..abac9406c9e 100644
+index 69e641bdd9..abac9406c9 100644
 --- a/packages/llm/llm-pi-ai/src/provider-data.generated.ts
 +++ b/packages/llm/llm-pi-ai/src/provider-data.generated.ts
 @@ -35,9 +35,10 @@ export const PROVIDER_DATA: Record<BuiltinProvider, ProviderData> & Partial<Reco
@@ -557,7 +557,7 @@ index 69e641bdd91..abac9406c9e 100644
    'together': { env: ['TOGETHER_API_KEY'], defaultBaseURL: 'https://api.together.ai/v1' },
    'typesafe': { env: ['TYPESAFE_API_KEY'] },
 diff --git a/packages/llm/llm-pi-ai/tests/adapter.spec.ts b/packages/llm/llm-pi-ai/tests/adapter.spec.ts
-index 66638a1ef98..0c796d8562b 100644
+index 66638a1ef9..0c796d8562 100644
 --- a/packages/llm/llm-pi-ai/tests/adapter.spec.ts
 +++ b/packages/llm/llm-pi-ai/tests/adapter.spec.ts
 @@ -793,7 +793,7 @@ describe('provider profile lifecycle', () => {
@@ -600,7 +600,7 @@ index 66638a1ef98..0c796d8562b 100644
  
    it('sends a declared off value as the effort parameter instead of omitting it', async () => {
 diff --git a/packages/llm/llm-pi-ai/tests/conversation-updates.spec.ts b/packages/llm/llm-pi-ai/tests/conversation-updates.spec.ts
-index 9f6373f624f..09995d23515 100644
+index 9f6373f624..09995d2351 100644
 --- a/packages/llm/llm-pi-ai/tests/conversation-updates.spec.ts
 +++ b/packages/llm/llm-pi-ai/tests/conversation-updates.spec.ts
 @@ -250,23 +250,23 @@ describe('historical tool availability on the wire', () => {
@@ -652,7 +652,7 @@ index 9f6373f624f..09995d23515 100644
        { role: 'developer', content: 'Instruction one.\n\nInstruction two.' },
      ])
 diff --git a/packages/llm/llm-pi-ai/tests/loader-composition.spec.ts b/packages/llm/llm-pi-ai/tests/loader-composition.spec.ts
-index 059dbf7171a..c0dbd50b73a 100644
+index 059dbf7171..c0dbd50b73 100644
 --- a/packages/llm/llm-pi-ai/tests/loader-composition.spec.ts
 +++ b/packages/llm/llm-pi-ai/tests/loader-composition.spec.ts
 @@ -132,6 +132,40 @@ describe('llm-pi-ai real dormant composition', () => {
@@ -697,7 +697,7 @@ index 059dbf7171a..c0dbd50b73a 100644
      const { ctx } = await loadComposition()
      const methods = (provider: string): string[] | undefined => ctx.authorization.list()
 diff --git a/packages/llm/llm-pi-ai/tests/tool-argument-streaming.spec.ts b/packages/llm/llm-pi-ai/tests/tool-argument-streaming.spec.ts
-index 64841cc4cbe..0407825a8e4 100644
+index 64841cc4cb..0407825a8e 100644
 --- a/packages/llm/llm-pi-ai/tests/tool-argument-streaming.spec.ts
 +++ b/packages/llm/llm-pi-ai/tests/tool-argument-streaming.spec.ts
 @@ -22,7 +22,13 @@ function model<A extends 'anthropic-messages' | 'openai-completions' | 'openai-r
@@ -759,7 +759,7 @@ index 64841cc4cbe..0407825a8e4 100644
  })
 diff --git a/patches/@earendil-works__pi-ai@1.3.0.patch b/patches/@earendil-works__pi-ai@1.3.0.patch
 deleted file mode 100644
-index 111e09dceed..00000000000
+index 111e09dcee..0000000000
 --- a/patches/@earendil-works__pi-ai@1.3.0.patch
 +++ /dev/null
 @@ -1,100 +0,0 @@
@@ -865,7 +865,7 @@ index 111e09dceed..00000000000
 -             case "toolcall_end":
 diff --git a/patches/@earendil-works__pi-ai@1.6.1.patch b/patches/@earendil-works__pi-ai@1.6.1.patch
 new file mode 100644
-index 00000000000..3ce79238383
+index 0000000000..3ce7923838
 --- /dev/null
 +++ b/patches/@earendil-works__pi-ai@1.6.1.patch
 @@ -0,0 +1,34 @@
@@ -904,7 +904,7 @@ index 00000000000..3ce79238383
 +                 });
 +             }
 diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
-index c2f465fe883..ba56bfc5c21 100644
+index c2f465fe88..ba56bfc5c2 100644
 --- a/pnpm-lock.yaml
 +++ b/pnpm-lock.yaml
 @@ -14,7 +14,7 @@ overrides:
@@ -1186,7 +1186,7 @@ index c2f465fe883..ba56bfc5c21 100644
        zod: 4.6.6
  
 diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
-index b2038b25c7f..39a6cda62f3 100644
+index b2038b25c7..39a6cda62f 100644
 --- a/pnpm-workspace.yaml
 +++ b/pnpm-workspace.yaml
 @@ -80,8 +80,8 @@ minimumReleaseAgeExclude:

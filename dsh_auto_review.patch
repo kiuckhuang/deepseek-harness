@@ -365,12 +365,12 @@ index 44aad556fc..bc108be2f8 100644
      const { ctx, adapter } = await harness([
        decisionChunks('{"risk":"medium","decision":"deny"}'),
 diff --git a/packages/preset/agent-preset/skills/dsh-doc/references/packages.md b/packages/preset/agent-preset/skills/dsh-doc/references/packages.md
-index d6eda7ae2d..abad6d86d4 100644
+index 6f7110245e..83071cfca5 100644
 --- a/packages/preset/agent-preset/skills/dsh-doc/references/packages.md
 +++ b/packages/preset/agent-preset/skills/dsh-doc/references/packages.md
-@@ -226,7 +226,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
- | `@deepseek-ai/dsh-cua-windows` | yes | Windows C# computer use through shared application and window objects |
- | `@deepseek-ai/dsh-deepseek-chat-import` | yes | Import DeepSeek chat exports as stored Sessions in a chosen Workspace |
+@@ -238,7 +238,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
+ | `@deepseek-ai/dsh-environment-ssh` | yes | OpenSSH transport for the execution environment, with strict host-key checking |
+ | `@deepseek-ai/dsh-environment-ssh-config` | yes | Execution environments contributed from OpenSSH configuration aliases |
  | `@deepseek-ai/dsh-experimental-api-speech-to-text` | yes | Authenticated experimental speech transcription for browser clients |
 -| `@deepseek-ai/dsh-experimental-auto-review` | no | Per-tool LLM authorization review for the DeepSeek Harness Auto permission preset |
 +| `@deepseek-ai/dsh-experimental-auto-review` | yes | Per-tool LLM authorization review for the DeepSeek Harness Auto permission preset |

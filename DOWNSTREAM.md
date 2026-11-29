@@ -11,7 +11,6 @@ A layer covers the files it already names, and every layer is verified against t
 | Layer | Downstream change |
 |---|---|
 | `dsh_copilot.patch` | Real-composition test for the GitHub Copilot GPT-6.1 Sol route |
-| `dsh_mcp.patch` | Re-initializes a Streamable HTTP MCP session that the server dropped while the connection stayed open |
 | `dsh_sandbox.patch` | Model-visible sandbox-unavailable text that names host capability instead of cueing an escalation |
 | `dsh_cache.patch` | Prefix-cache probe for self-hosted DS4-compatible endpoints: measures which request fields the engine caches, and names the first divergence between two captured requests |
 | `dsh_auto_review.patch` | Bounds the Auto review reviewer request to retained history, so a long Session no longer re-sends a Session-sized prompt on every tool call |

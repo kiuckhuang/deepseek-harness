@@ -25,6 +25,7 @@ import { assertSupportedJsonSchema } from '@deepseek-ai/dsh-tools'
 import type { JsonSchemaNode } from '@deepseek-ai/dsh-tools'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
 import { describeError, McpLocalError, mcpRequestError, McpToolError } from './diagnostic.ts'
+import type { McpToolRegistrar } from './status.ts'
 import type { McpToolLoader } from './tool-loading.ts'
 
 /** Resolved options relevant to tool bridging. */
@@ -42,37 +43,54 @@ export interface ToolBridgeOptions {
   redact?: (text: string) => string
   /** On-demand loading: the generation is published to this loader instead of the tool registry. */
   loader?: McpToolLoader
-  /**
-   * Optional recovery hook for transports whose server-side session can be
-   * lost while the connection stays nominally open (Streamable HTTP session
-   * expiry). When a call fails with such an error, the bridge invokes this
-   * hook with the generation client; it must return a fresh connected client
-   * to retry against, or undefined when recovery is not possible.
-   */
-  reacquireClient?: (client: Client) => Promise<Client | undefined>
+  /** Registers the generation's tools and records them for the instance's status handle. */
+  registrar: McpToolRegistrar
+  /** Supervised connection: lets a call the server refused for its session be sent once more after the reconnect. */
+  recovery?: McpCallRecovery
 }
 
 /**
- * Whether an MCP transport error means the server no longer recognizes this
- * client's session. Streamable HTTP servers answer with 404 (unknown or
- * expired session) or 410. The status arrives on different fields by SDK
- * generation: `@modelcontextprotocol/sdk` carries it in `code` (numeric
- * `StreamableHTTPError`), while `@modelcontextprotocol/client` 2.x carries it
- * in `status` (`SdkHttpError`; its `code` is a string enum). Such a generation
- * cannot be reused — the SDK keeps sending the stale session header — so the
- * supervisor must re-initialize. The message test keeps a 404 from a foreign
- * route (wrong path, rejected auth) from triggering recovery.
- * @param error - The thrown value to classify.
- * @returns Whether the session was lost and the supervisor must re-initialize.
+ * One attempt of an upstream tool call on the connection generation that listed the tool.
+ * @param args - model arguments admitted by the ToolRuntime.
+ * @param execution - exact ToolRuntime invocation, including its Agent and cancellation.
+ * @returns the raw MCP result. Rejects with {@link McpSessionRefused} when the server refused the attempt's own
+ *   request because it no longer knows the session.
  */
-export function isSessionLostError(error: unknown): boolean {
-  if (typeof error !== 'object' || error === null) return false
-  const code = (error as { code?: unknown }).code
-  const status = (error as { status?: unknown }).status
-  if (status !== 404 && status !== 410 && code !== 404 && code !== 410) return false
-  const rawMessage = (error as { message?: unknown }).message
-  const message = typeof rawMessage === 'string' ? rawMessage : ''
-  return /session|not found|expired|terminated/i.test(message)
+export type McpToolSend = (args: Record<string, unknown>, execution: ToolExecution) => Promise<unknown>
+
+/** What a request reports when the server refused it for its session and no second attempt returned a result. */
+const SESSION_EXPIRED_NOT_RUN = 'MCP server session expired; this call was not run. A new call may succeed after the client reconnects. State the server kept for the expired session may be lost.'
+
+/**
+ * The server refused a request because it no longer knows the session, so the request did not run
+ * (`MCP_SERVER_UNAVAILABLE`).
+ */
+export class McpSessionRefused extends McpToolError {
+  constructor(
+    /**
+     * Resolves to the attempts of the connection that replaces the refused one, keyed by raw tool name, or to
+     * undefined when the next connection attempt does not connect.
+     */
+    readonly replacement: Promise<ReadonlyMap<string, McpToolSend> | undefined>,
+  ) {
+    super(SESSION_EXPIRED_NOT_RUN, 'MCP_SERVER_UNAVAILABLE')
+  }
+}
+
+/** Supervisor state a tool call needs to be sent again on a replacement connection. */
+export interface McpCallRecovery {
+  /**
+   * Classify the rejection of one request sent on the generation being synchronized.
+   * @param error - the value the request rejected with.
+   * @returns the failure to report when the server refused that request for its session; undefined for any other
+   *   rejection.
+   */
+  refusal(error: unknown): McpSessionRefused | undefined
+  /**
+   * Receive a generation's attempts once its tools are registered.
+   * @param sends - one attempt function per raw tool name.
+   */
+  publish(sends: ReadonlyMap<string, McpToolSend>): void
 }
 
 /**
@@ -181,6 +199,7 @@ export async function syncTools(
 ): Promise<ToolDisposers> {
   // Phase 1: fetch and build the next generation without touching the registry.
   const definitions = new Map<string, { rawName: string; definition: ToolDefinition }>()
+  const sends = new Map<string, McpToolSend>()
   const response = client.getServerCapabilities()?.tools === undefined
     ? { tools: [] }
     : await client.listTools(undefined, { cacheMode: 'refresh', signal: opts.signal })
@@ -204,6 +223,37 @@ export async function syncTools(
       const message = `Tool "${tool.name}" returned an invalid MCP result: ${reason}`
       return new McpToolError(opts.redact === undefined ? message : opts.redact(message), 'MCP_INVALID_RESULT')
     }
+    const send: McpToolSend = async (args, execution) => {
+      // The generation closed and its tools await re-sync; the SDK would refuse the request unsent.
+      if (opts.signal.aborted) {
+        throw new McpToolError(`mcp-client(${opts.serverName}): server is disconnected`, 'MCP_SERVER_UNAVAILABLE')
+      }
+      if (outputCheck !== undefined && 'compileError' in outputCheck) {
+        throw invalidResult(`its output schema cannot be compiled: ${outputCheck.compileError}`)
+      }
+      let result: Awaited<ReturnType<Client['callTool']>>
+      try {
+        result = await client.callTool(
+          { name: tool.name, arguments: args },
+          { signal: AbortSignal.any([execution.signal, opts.signal]),
+            timeout: opts.toolCallTimeoutMs, toolDefinition: callDefinition },
+        )
+      } catch (error) {
+        // The SDK reports an aborted signal as a request timeout; cancellation
+        // and generation closure are reported as their own reasons instead.
+        execution.signal.throwIfAborted()
+        opts.signal.throwIfAborted()
+        throw opts.recovery?.refusal(error) ?? mcpRequestError(error, `tool "${tool.name}"`, opts.redact)
+      }
+      if (result.isError !== true) {
+        const failure = outputCheck === undefined ? undefined : outputCheck.check(result.structuredContent)
+        if (failure !== undefined) throw invalidResult(failure)
+        return result
+      }
+      if (opts.redact === undefined) return result
+      return { isError: true, content: [{ type: 'text', text: opts.redact(extractText(result.content as JsonValue[], tool.name)) }] }
+    }
+    sends.set(tool.name, send)
     definitions.set(publicName, { rawName: tool.name, definition: createMcpToolDefinition(ctx, {
       name: publicName,
       rawName: tool.name,
@@ -212,49 +262,12 @@ export async function syncTools(
       outputSchema: tool.outputSchema,
       taskRequired: tool.execution?.taskSupport === 'required',
       call: async (args, execution) => {
-        // The generation closed and its tools await re-sync; the SDK would refuse the request unsent.
-        if (opts.signal.aborted) {
-          throw new McpToolError(`mcp-client(${opts.serverName}): server is disconnected`, 'MCP_SERVER_UNAVAILABLE')
-        }
-        if (outputCheck !== undefined && 'compileError' in outputCheck) {
-          throw invalidResult(`its output schema cannot be compiled: ${outputCheck.compileError}`)
-        }
-        let result: Awaited<ReturnType<Client['callTool']>>
         try {
-          // Each call is bounded by the execution's cancellation plus the owning
-          // generation's lifetime.
-          const invoke = (target: Client, signal: AbortSignal) => target.callTool(
-            { name: tool.name, arguments: args },
-            { signal, timeout: opts.toolCallTimeoutMs, toolDefinition: callDefinition },
-          )
-          try {
-            result = await invoke(client, AbortSignal.any([execution.signal, opts.signal]))
-          } catch (error) {
-            if (!isSessionLostError(error) || opts.reacquireClient === undefined) throw error
-            // The transport's server-side session is gone and the SDK never resets
-            // it; ask the supervisor for a fresh generation and retry exactly once.
-            ctx.logger.warn(`mcp-client(${opts.serverName}): server-side session lost during "${tool.name}"; re-initializing and retrying`)
-            const replacement = await opts.reacquireClient(client)
-            if (replacement === undefined || replacement === client) throw error
-            if (execution.signal.aborted) throw error
-            // The replacement generation owns a fresh lifetime; the failed
-            // generation's cancellation signal is already aborted.
-            result = await invoke(replacement, execution.signal)
-          }
+          return await send(args, execution)
         } catch (error) {
-          // The SDK reports an aborted signal as a request timeout; cancellation
-          // and generation closure are reported as their own reasons instead.
-          execution.signal.throwIfAborted()
-          opts.signal.throwIfAborted()
-          throw mcpRequestError(error, `tool "${tool.name}"`, opts.redact)
+          if (!(error instanceof McpSessionRefused)) throw error
+          return await sendAgain(tool.name, error, args, execution, opts.toolCallTimeoutMs)
         }
-        if (result.isError !== true) {
-          const failure = outputCheck === undefined ? undefined : outputCheck.check(result.structuredContent)
-          if (failure !== undefined) throw invalidResult(failure)
-          return result
-        }
-        if (opts.redact === undefined) return result
-        return { isError: true, content: [{ type: 'text', text: opts.redact(extractText(result.content as JsonValue[], tool.name)) }] }
       },
     }) })
   }
@@ -268,7 +281,7 @@ export async function syncTools(
   try {
     if (opts.loader === undefined) {
       for (const [publicName, { definition }] of definitions) {
-        disposers.set(publicName, ctx.tools.register(definition))
+        disposers.set(publicName, opts.registrar.register(ctx, definition))
       }
     } else {
       const offered = new Map([...definitions.values()].map(({ rawName, definition }) => [rawName, definition]))
@@ -282,7 +295,41 @@ export async function syncTools(
     ctx.logger.error(`mcp-client(${opts.serverName}): tool registration failed, no tools registered: ${String(error)}`)
     throw new McpToolRegistrationError('MCP tool registration failed', { cause: error })
   }
+  opts.recovery?.publish(sends)
   return disposers
+}
+
+/**
+ * Send a call the server refused for its session once more, on the connection that replaces the refused one. The
+ * wait for that connection ends with the caller's cancellation or after `timeoutMs`.
+ * @param rawName - the refused call's upstream tool name.
+ * @param refused - the first attempt's rejection.
+ * @param args - the refused call's arguments, sent unchanged.
+ * @param execution - the refused call's ToolRuntime invocation.
+ * @param timeoutMs - longest wait for the replacement connection.
+ * @returns the second attempt's raw MCP result. Rejects with `refused` when no replacement connects in time or the
+ *   replacement does not list the tool; the second attempt's failures are rejected unchanged, including its own
+ *   {@link McpSessionRefused}.
+ */
+async function sendAgain(
+  rawName: string,
+  refused: McpSessionRefused,
+  args: Record<string, unknown>,
+  execution: ToolExecution,
+  timeoutMs: number,
+): Promise<unknown> {
+  // An abort listener added after the abort never runs.
+  execution.signal.throwIfAborted()
+  const ended = AbortSignal.any([execution.signal, AbortSignal.timeout(timeoutMs)])
+  const waited: PromiseWithResolvers<undefined> = Promise.withResolvers()
+  const stop = (): void => { waited.resolve(undefined) }
+  ended.addEventListener('abort', stop, { once: true })
+  const sends = await Promise.race([refused.replacement, waited.promise])
+  ended.removeEventListener('abort', stop)
+  execution.signal.throwIfAborted()
+  const send = sends?.get(rawName)
+  if (send === undefined) throw refused
+  return await send(args, execution)
 }
 
 /** A tool's compiled structured-output check, or why its advertised output schema cannot be compiled. */
@@ -336,8 +383,6 @@ interface McpContentBlock {
 interface PreparedProjection {
   /** Canonical MCP value returned by execute before registry materialization. */
   value: McpResult
-  /** Synchronous output.render projection expected before finalization. */
-  fallback: ContentBlock[]
   /** Image-enriched or explicit-refusal projection prepared during execute. */
   content: ContentBlock[]
 }
@@ -401,7 +446,6 @@ export function createMcpToolDefinition(
       projections.delete(exec)
       if (result.isError) return undefined
       if (!isDeepStrictEqual(result.value, projection.value)) return undefined
-      if (!isDeepStrictEqual(result.content, projection.fallback)) return undefined
       return projection.content
     },
   }
@@ -466,7 +510,6 @@ function createExecutor(
         : {},
     }
     if (!containsImage(content)) return value
-    const fallback: ContentBlock[] = [{ type: 'text', text: extractText(content, rawName) }]
     const { content: projected, attachments } = await prepareImageProjection(ctx, exec, content, rawName)
     const admitted: McpResult = attachments === undefined ? value : {
       ...value,
@@ -475,7 +518,7 @@ function createExecutor(
         return ref === undefined || !isRecord(block) ? block : { ...block, attachment: { ...ref } }
       }),
     }
-    projections.set(exec, { value: admitted, fallback, content: projected })
+    projections.set(exec, { value: admitted, content: projected })
     return admitted
   }
 }

@@ -360,7 +360,7 @@ index 4386e42989..0191328fa7 100644
            (error: unknown) => ({ ok: false as const, error }),
          )
 diff --git a/packages/experimental/auto-review/tests/auto-review.spec.ts b/packages/experimental/auto-review/tests/auto-review.spec.ts
-index ec3396d661..39a6be56da 100644
+index ec3396d661..42f5b21ca4 100644
 --- a/packages/experimental/auto-review/tests/auto-review.spec.ts
 +++ b/packages/experimental/auto-review/tests/auto-review.spec.ts
 @@ -65,7 +65,7 @@ First classify the pending action by its actual effects, never by the tool name,
@@ -398,7 +398,7 @@ index ec3396d661..39a6be56da 100644
 +      decisionChunks('{"risk":"low","decision":"allow"}'),
 +    ], undefined, { maxHistoryEntries: 4, maxHistoryChars: 100_000 })
 +    registerProbe(ctx)
-+    const { session, agent } = autoSession(ctx, 'budgeted-review')
++    const { session, agent } = await autoSession(ctx, 'budgeted-review')
 +    appendHeader(session, [{ name: 'probe', description: 'probe', parameters: { type: 'object' } }])
 +    appendUser(session, 'trim the project', { kind: 'user', rpcId: 'budgeted-rpc' } as never)
 +    for (let index = 0; index < 6; index += 1) {
@@ -432,7 +432,7 @@ index ec3396d661..39a6be56da 100644
 +      decisionChunks('{"risk":"low","decision":"allow"}'),
 +    ], undefined, { maxHistoryEntries: 32, maxHistoryChars: 32_768 })
 +    registerProbe(ctx)
-+    const { session, agent } = autoSession(ctx, 'unbudgeted-review')
++    const { session, agent } = await autoSession(ctx, 'unbudgeted-review')
 +    appendHeader(session, [{ name: 'probe', description: 'probe', parameters: { type: 'object' } }])
 +    appendUser(session, 'leave the project alone', { kind: 'user', rpcId: 'unbudgeted-rpc' } as never)
 +    const callId = brandString<ToolCallId>('unbudgeted-first')

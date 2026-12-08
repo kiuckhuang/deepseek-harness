@@ -569,7 +569,7 @@ describe('native review request', () => {
       decisionChunks('{"risk":"low","decision":"allow"}'),
     ], undefined, { maxHistoryEntries: 4, maxHistoryChars: 100_000 })
     registerProbe(ctx)
-    const { session, agent } = autoSession(ctx, 'budgeted-review')
+    const { session, agent } = await autoSession(ctx, 'budgeted-review')
     appendHeader(session, [{ name: 'probe', description: 'probe', parameters: { type: 'object' } }])
     appendUser(session, 'trim the project', { kind: 'user', rpcId: 'budgeted-rpc' } as never)
     for (let index = 0; index < 6; index += 1) {
@@ -603,7 +603,7 @@ describe('native review request', () => {
       decisionChunks('{"risk":"low","decision":"allow"}'),
     ], undefined, { maxHistoryEntries: 32, maxHistoryChars: 32_768 })
     registerProbe(ctx)
-    const { session, agent } = autoSession(ctx, 'unbudgeted-review')
+    const { session, agent } = await autoSession(ctx, 'unbudgeted-review')
     appendHeader(session, [{ name: 'probe', description: 'probe', parameters: { type: 'object' } }])
     appendUser(session, 'leave the project alone', { kind: 'user', rpcId: 'unbudgeted-rpc' } as never)
     const callId = brandString<ToolCallId>('unbudgeted-first')

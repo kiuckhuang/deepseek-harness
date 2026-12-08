@@ -1,8 +1,8 @@
 diff --git a/packages/sandbox/sandbox/README.md b/packages/sandbox/sandbox/README.md
-index c6f1297e95..305541ded4 100644
+index 1c16847500..c4ee3d43b3 100644
 --- a/packages/sandbox/sandbox/README.md
 +++ b/packages/sandbox/sandbox/README.md
-@@ -131,7 +131,7 @@ Through [`dsh-bash-sandbox`](../../shell/bash-sandbox/README.md) and [`dsh-tool-
+@@ -140,7 +140,7 @@ Through [`dsh-bash-sandbox`](../../shell/bash-sandbox/README.md) and [`dsh-tool-
  ##### Exact error
  
  ```markdown
@@ -12,10 +12,10 @@ index c6f1297e95..305541ded4 100644
  
  #### Token effect
 diff --git a/packages/sandbox/sandbox/README.zh.md b/packages/sandbox/sandbox/README.zh.md
-index ab1f9f9b6d..f600a5720b 100644
+index 6a8b6c0898..c35be54557 100644
 --- a/packages/sandbox/sandbox/README.zh.md
 +++ b/packages/sandbox/sandbox/README.zh.md
-@@ -131,7 +131,7 @@ kind: "package-reference"
+@@ -140,7 +140,7 @@ kind: "package-reference"
  ##### 精确错误
  
  ```markdown
@@ -25,10 +25,10 @@ index ab1f9f9b6d..f600a5720b 100644
  
  #### Token 影响
 diff --git a/packages/sandbox/sandbox/src/index.ts b/packages/sandbox/sandbox/src/index.ts
-index 69d9100f66..9ea2ab8af0 100644
+index bc34e0d3ff..bd10db3c23 100644
 --- a/packages/sandbox/sandbox/src/index.ts
 +++ b/packages/sandbox/sandbox/src/index.ts
-@@ -144,15 +144,23 @@ export const SANDBOX_UNAVAILABLE = 'SANDBOX_UNAVAILABLE'
+@@ -146,15 +146,23 @@ export const SANDBOX_UNAVAILABLE = 'SANDBOX_UNAVAILABLE'
   * Thrown when {@link SandboxProvider.confine} cannot enforce the requested
   * mode. Carries {@link SANDBOX_UNAVAILABLE} through the structured error
   * channel.

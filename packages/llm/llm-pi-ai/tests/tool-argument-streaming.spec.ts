@@ -22,27 +22,20 @@ function model<A extends 'anthropic-messages' | 'openai-completions' | 'openai-r
   }
 }
 
-/**
- * The arguments each `toolcall_delta` partial carries, and the finalized
- * arguments. pi-ai streams parsed partial arguments that grow with each delta
- * and keeps the raw argument text off the content blocks; this adapter reads
- * only the delta strings and the finalized arguments, so the partial values
- * are upstream's to own.
- */
-async function collect(events: AsyncIterable<AssistantMessageEvent>): Promise<{ partials: unknown[]; final: unknown }> {
-  const partials: unknown[] = []
+/** The argument text each `toolcall_delta` carries, and the finalized arguments. */
+async function collect(events: AsyncIterable<AssistantMessageEvent>): Promise<{ deltas: string[]; final: unknown }> {
+  const deltas: string[] = []
   let final: unknown
   for await (const event of events) {
     if (event.type === 'toolcall_delta' && event.delta.length > 0) {
-      const block = event.partial.content[event.contentIndex]
-      partials.push(block?.type === 'toolCall' ? block.arguments : undefined)
+      deltas.push(event.delta)
     } else if (event.type === 'toolcall_end') {
       final = event.toolCall.arguments
     } else if (event.type === 'error') {
       throw new Error(event.error.errorMessage)
     }
   }
-  return { partials, final }
+  return { deltas, final }
 }
 
 const context = normalizeContext({ messages: [{ role: 'user', content: 'hi', timestamp: 0 }] })
@@ -77,7 +70,7 @@ describe('streamed tool-call arguments', () => {
     expect(server.requests).toHaveLength(1)
   })
 
-  it('openai-completions parses arguments once, at the end of the call', async () => {
+  it('openai-completions delivers each argument fragment once and the complete arguments at the end', async () => {
     const server = await mockServer([{ events: [
       JSON.stringify({ choices: [{
         delta: {
@@ -93,13 +86,12 @@ describe('streamed tool-call arguments', () => {
       '[DONE]',
     ] }])
     const events = streamCompletions(model('openai-completions', server.url), context, { apiKey: 'test-key' })
-    const { partials, final } = await collect(events)
-    expect(partials.length).toBeGreaterThanOrEqual(fragments.length)
-    expect(partials.at(-1)).toEqual(args)
+    const { deltas, final } = await collect(events)
+    expect(deltas).toEqual(fragments)
     expect(final).toEqual(args)
   })
 
-  it('anthropic-messages parses arguments once, at the end of the call', async () => {
+  it('anthropic-messages delivers each argument fragment once and the complete arguments at the end', async () => {
     const server = await mockServer([{ events: [
       anthropicMessageStart,
       frame({ type: 'content_block_start', index: 0, content_block: { type: 'tool_use', id: 'toolu_1', name: 'write', input: {} } }),
@@ -111,13 +103,12 @@ describe('streamed tool-call arguments', () => {
       frame({ type: 'message_stop' }),
     ] }])
     const events = streamAnthropic(model('anthropic-messages', server.url), context, { apiKey: 'test-key' })
-    const { partials, final } = await collect(events)
-    expect(partials.length).toBeGreaterThanOrEqual(fragments.length)
-    expect(partials.at(-1)).toEqual(args)
+    const { deltas, final } = await collect(events)
+    expect(deltas).toEqual(fragments)
     expect(final).toEqual(args)
   })
 
-  it('openai-responses parses arguments once, at the end of the call', async () => {
+  it('openai-responses delivers each argument fragment once and the complete arguments at the end', async () => {
     const item = { type: 'function_call', call_id: 'call_1', id: 'fc_1', name: 'write' }
     const server = await mockServer([{ events: [
       '{"type":"response.created","response":{"id":"resp_1"}}',
@@ -130,9 +121,8 @@ describe('streamed tool-call arguments', () => {
       } }),
     ] }])
     const events = streamResponses(model('openai-responses', server.url), context, { apiKey: 'test-key' })
-    const { partials, final } = await collect(events)
-    expect(partials.length).toBeGreaterThanOrEqual(fragments.length)
-    expect(partials.at(-1)).toEqual(args)
+    const { deltas, final } = await collect(events)
+    expect(deltas).toEqual(fragments)
     expect(final).toEqual(args)
   })
 })

@@ -1,8 +1,8 @@
 diff --git a/docs/config-catalog.md b/docs/config-catalog.md
-index 6a9e548f5f..1f673165f6 100644
+index 48e70e4ee5..4bcd52030a 100644
 --- a/docs/config-catalog.md
 +++ b/docs/config-catalog.md
-@@ -1437,6 +1437,32 @@ export interface Config {
+@@ -1564,6 +1564,32 @@ export interface Config {
  ```
  <!-- END GENERATED config-catalog:@deepseek-ai/dsh-experimental-api-speech-to-text -->
  
@@ -35,7 +35,7 @@ index 6a9e548f5f..1f673165f6 100644
  <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-experimental-browser-use-chrome-devtools-mcp -->
  <a id="deepseek-aidsh-experimental-browser-use-chrome-devtools-mcp"></a>
  
-@@ -6435,7 +6461,6 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
+@@ -6697,7 +6723,6 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
  | `@deepseek-ai/dsh-deepseek-auth` | — | [`packages/account/deepseek-auth/src/index.ts`](../packages/account/deepseek-auth/src/index.ts) |
  | `@deepseek-ai/dsh-deepseek-llm-api-extensions` | — | [`packages/llm/deepseek-llm-api-extensions/src/index.ts`](../packages/llm/deepseek-llm-api-extensions/src/index.ts) |
  | `@deepseek-ai/dsh-deliverable-file-references` | `systemPrompt` | [`packages/deliverables/deliverable-file-references/src/index.ts`](../packages/deliverables/deliverable-file-references/src/index.ts) |
@@ -44,10 +44,10 @@ index 6a9e548f5f..1f673165f6 100644
  | `@deepseek-ai/dsh-experimental-client-ui-stats` | — | [`packages/experimental/client-ui-stats/src/index.ts`](../packages/experimental/client-ui-stats/src/index.ts) |
  | `@deepseek-ai/dsh-experimental-client-ui-voice-input` | — | [`packages/experimental/client-ui-voice-input/src/index.ts`](../packages/experimental/client-ui-voice-input/src/index.ts) |
 diff --git a/docs/config-catalog.zh.md b/docs/config-catalog.zh.md
-index be19e39bfd..4feb842969 100644
+index 153db1a539..9b78c5123c 100644
 --- a/docs/config-catalog.zh.md
 +++ b/docs/config-catalog.zh.md
-@@ -1439,6 +1439,32 @@ export interface Config {
+@@ -1566,6 +1566,32 @@ export interface Config {
  ```
  <!-- END GENERATED config-catalog:@deepseek-ai/dsh-experimental-api-speech-to-text -->
  
@@ -80,7 +80,7 @@ index be19e39bfd..4feb842969 100644
  <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-experimental-browser-use-chrome-devtools-mcp -->
  <a id="deepseek-aidsh-experimental-browser-use-chrome-devtools-mcp"></a>
  
-@@ -6437,7 +6463,6 @@ export interface Config {
+@@ -6699,7 +6725,6 @@ export interface Config {
  | `@deepseek-ai/dsh-deepseek-auth` | — | [`packages/account/deepseek-auth/src/index.ts`](../packages/account/deepseek-auth/src/index.ts) |
  | `@deepseek-ai/dsh-deepseek-llm-api-extensions` | — | [`packages/llm/deepseek-llm-api-extensions/src/index.ts`](../packages/llm/deepseek-llm-api-extensions/src/index.ts) |
  | `@deepseek-ai/dsh-deliverable-file-references` | `systemPrompt` | [`packages/deliverables/deliverable-file-references/src/index.ts`](../packages/deliverables/deliverable-file-references/src/index.ts) |
@@ -360,7 +360,7 @@ index 4386e42989..0191328fa7 100644
            (error: unknown) => ({ ok: false as const, error }),
          )
 diff --git a/packages/experimental/auto-review/tests/auto-review.spec.ts b/packages/experimental/auto-review/tests/auto-review.spec.ts
-index ec3396d661..42f5b21ca4 100644
+index 1100aa03a9..79f727c484 100644
 --- a/packages/experimental/auto-review/tests/auto-review.spec.ts
 +++ b/packages/experimental/auto-review/tests/auto-review.spec.ts
 @@ -65,7 +65,7 @@ First classify the pending action by its actual effects, never by the tool name,
@@ -455,12 +455,12 @@ index ec3396d661..42f5b21ca4 100644
      const { ctx, adapter } = await harness([
        decisionChunks('{"risk":"medium","decision":"deny"}'),
 diff --git a/packages/preset/agent-preset/skills/dsh-doc/references/packages.md b/packages/preset/agent-preset/skills/dsh-doc/references/packages.md
-index 4749ff3564..50f429271b 100644
+index c9a63da276..9788ec4a1c 100644
 --- a/packages/preset/agent-preset/skills/dsh-doc/references/packages.md
 +++ b/packages/preset/agent-preset/skills/dsh-doc/references/packages.md
-@@ -242,7 +242,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
- | `@deepseek-ai/dsh-environment-ssh` | yes | OpenSSH transport for the execution environment, with strict host-key checking |
- | `@deepseek-ai/dsh-environment-ssh-config` | yes | Execution environments contributed from OpenSSH configuration aliases |
+@@ -248,7 +248,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
+ | `@deepseek-ai/dsh-exec-host-ssh` | yes | OpenSSH transport for the execution host, with strict host-key checking |
+ | `@deepseek-ai/dsh-exec-host-ssh-config` | yes | Execution hosts contributed from OpenSSH configuration aliases |
  | `@deepseek-ai/dsh-experimental-api-speech-to-text` | yes | Authenticated experimental speech transcription for browser clients |
 -| `@deepseek-ai/dsh-experimental-auto-review` | no | Per-tool LLM authorization review for the DeepSeek Harness Auto permission preset |
 +| `@deepseek-ai/dsh-experimental-auto-review` | yes | Per-tool LLM authorization review for the DeepSeek Harness Auto permission preset |

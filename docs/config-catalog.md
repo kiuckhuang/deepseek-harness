@@ -1581,7 +1581,7 @@ export interface Config {
 ## `@deepseek-ai/dsh-experimental-auto-review`
 
 - `inject`: `approval` · `llm` · `permissionPresets` · `sessions` · `tools` · `workingDirectory`
-- `source`: [`packages/experimental/auto-review/src/index.ts:593`](../packages/experimental/auto-review/src/index.ts)
+- `source`: [`packages/experimental/auto-review/src/index.ts`](../packages/experimental/auto-review/src/index.ts)
 
 ```ts config-catalog
 /** Bounds on the retained history a review request carries. */

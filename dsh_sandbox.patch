@@ -1,5 +1,5 @@
 diff --git a/packages/sandbox/sandbox/README.md b/packages/sandbox/sandbox/README.md
-index 457f993970..2582d2a1d4 100644
+index d7e5b7f39a..ff36580e63 100644
 --- a/packages/sandbox/sandbox/README.md
 +++ b/packages/sandbox/sandbox/README.md
 @@ -144,7 +144,7 @@ Through [`dsh-bash-sandbox`](../../shell/bash-sandbox/README.md) and [`dsh-tool-
@@ -12,7 +12,7 @@ index 457f993970..2582d2a1d4 100644
  
  #### Token effect
 diff --git a/packages/sandbox/sandbox/README.zh.md b/packages/sandbox/sandbox/README.zh.md
-index cab130b5f7..66c7bc696f 100644
+index ef24f35413..45935c2b08 100644
 --- a/packages/sandbox/sandbox/README.zh.md
 +++ b/packages/sandbox/sandbox/README.zh.md
 @@ -144,7 +144,7 @@ kind: "package-reference"
@@ -25,10 +25,10 @@ index cab130b5f7..66c7bc696f 100644
  
  #### Token 影响
 diff --git a/packages/sandbox/sandbox/src/index.ts b/packages/sandbox/sandbox/src/index.ts
-index fcc92e165a..a92b850af7 100644
+index ecf575b982..7e6d12774f 100644
 --- a/packages/sandbox/sandbox/src/index.ts
 +++ b/packages/sandbox/sandbox/src/index.ts
-@@ -160,15 +160,23 @@ export const SANDBOX_UNAVAILABLE = 'SANDBOX_UNAVAILABLE'
+@@ -162,15 +162,23 @@ export const SANDBOX_UNAVAILABLE = 'SANDBOX_UNAVAILABLE'
   * Thrown when {@link SandboxProvider.confine} cannot enforce the requested
   * mode. Carries {@link SANDBOX_UNAVAILABLE} through the structured error
   * channel.

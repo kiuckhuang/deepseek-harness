@@ -1,8 +1,8 @@
 diff --git a/docs/config-catalog.md b/docs/config-catalog.md
-index 820a25e917..b5cae0e786 100644
+index f08af8cfff..1be732ea3a 100644
 --- a/docs/config-catalog.md
 +++ b/docs/config-catalog.md
-@@ -1675,6 +1675,32 @@ export interface Config {
+@@ -1681,6 +1681,32 @@ export interface Config {
  ```
  <!-- END GENERATED config-catalog:@deepseek-ai/dsh-experimental-api-speech-to-text -->
  
@@ -35,7 +35,7 @@ index 820a25e917..b5cae0e786 100644
  <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-experimental-browser-use-chrome-devtools-mcp -->
  <a id="deepseek-aidsh-experimental-browser-use-chrome-devtools-mcp"></a>
  
-@@ -6762,7 +6788,6 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
+@@ -6883,7 +6909,6 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
  | `@deepseek-ai/dsh-deepseek-auth` | — | [`packages/account/deepseek-auth/src/index.ts`](../packages/account/deepseek-auth/src/index.ts) |
  | `@deepseek-ai/dsh-deepseek-llm-api-extensions` | — | [`packages/llm/deepseek-llm-api-extensions/src/index.ts`](../packages/llm/deepseek-llm-api-extensions/src/index.ts) |
  | `@deepseek-ai/dsh-deliverable-file-references` | `systemPrompt` | [`packages/deliverables/deliverable-file-references/src/index.ts`](../packages/deliverables/deliverable-file-references/src/index.ts) |
@@ -44,10 +44,10 @@ index 820a25e917..b5cae0e786 100644
  | `@deepseek-ai/dsh-experimental-client-ui-stats` | — | [`packages/experimental/client-ui-stats/src/index.ts`](../packages/experimental/client-ui-stats/src/index.ts) |
  | `@deepseek-ai/dsh-experimental-client-ui-voice-input` | — | [`packages/experimental/client-ui-voice-input/src/index.ts`](../packages/experimental/client-ui-voice-input/src/index.ts) |
 diff --git a/docs/config-catalog.zh.md b/docs/config-catalog.zh.md
-index 5c942e1292..1df2d60d09 100644
+index b56cd2e463..da3fc14fee 100644
 --- a/docs/config-catalog.zh.md
 +++ b/docs/config-catalog.zh.md
-@@ -1677,6 +1677,32 @@ export interface Config {
+@@ -1683,6 +1683,32 @@ export interface Config {
  ```
  <!-- END GENERATED config-catalog:@deepseek-ai/dsh-experimental-api-speech-to-text -->
  
@@ -80,7 +80,7 @@ index 5c942e1292..1df2d60d09 100644
  <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-experimental-browser-use-chrome-devtools-mcp -->
  <a id="deepseek-aidsh-experimental-browser-use-chrome-devtools-mcp"></a>
  
-@@ -6764,7 +6790,6 @@ export interface Config {
+@@ -6885,7 +6911,6 @@ export interface Config {
  | `@deepseek-ai/dsh-deepseek-auth` | — | [`packages/account/deepseek-auth/src/index.ts`](../packages/account/deepseek-auth/src/index.ts) |
  | `@deepseek-ai/dsh-deepseek-llm-api-extensions` | — | [`packages/llm/deepseek-llm-api-extensions/src/index.ts`](../packages/llm/deepseek-llm-api-extensions/src/index.ts) |
  | `@deepseek-ai/dsh-deliverable-file-references` | `systemPrompt` | [`packages/deliverables/deliverable-file-references/src/index.ts`](../packages/deliverables/deliverable-file-references/src/index.ts) |
@@ -455,10 +455,10 @@ index 8ff2bcd9e3..b7adb9091a 100644
      const { ctx, adapter } = await harness([
        decisionChunks('{"risk":"medium","decision":"deny"}'),
 diff --git a/packages/preset/agent-preset/skills/dsh-doc/references/packages.md b/packages/preset/agent-preset/skills/dsh-doc/references/packages.md
-index a6c9816f62..62778af31f 100644
+index 5ee1364058..0843a4f023 100644
 --- a/packages/preset/agent-preset/skills/dsh-doc/references/packages.md
 +++ b/packages/preset/agent-preset/skills/dsh-doc/references/packages.md
-@@ -250,7 +250,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
+@@ -252,7 +252,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
  | `@deepseek-ai/dsh-exec-host-ssh` | yes | OpenSSH transport for the execution host, with strict host-key checking |
  | `@deepseek-ai/dsh-exec-host-ssh-config` | yes | Execution hosts contributed from OpenSSH configuration aliases |
  | `@deepseek-ai/dsh-experimental-api-speech-to-text` | yes | Authenticated experimental speech transcription for browser clients |

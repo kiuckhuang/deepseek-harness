@@ -1,5 +1,5 @@
 diff --git a/packages/llm/llm-pi-ai/tests/loader-composition.spec.ts b/packages/llm/llm-pi-ai/tests/loader-composition.spec.ts
-index 059dbf7171..c0dbd50b73 100644
+index 221b5dd6bb..2363756746 100644
 --- a/packages/llm/llm-pi-ai/tests/loader-composition.spec.ts
 +++ b/packages/llm/llm-pi-ai/tests/loader-composition.spec.ts
 @@ -132,6 +132,40 @@ describe('llm-pi-ai real dormant composition', () => {
